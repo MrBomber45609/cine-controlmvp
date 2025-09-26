@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Control Remoto PC</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 95%;
+            max-width: 450px;
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        h1 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #00cc99;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input {
+            background-color: #2c2c2c;
+            color: #ffffff;
+        }
+        button {
+            background-color: #00cc99;
+            color: #ffffff;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #009977;
+        }
+        #resultado {
+            font-size: 14px;
+            color: #ff5555;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Iniciar Sesión</h1>
+        <input type="password" id="password" placeholder="Ingresa la contraseña">
+        <button onclick="autenticar()">Entrar</button>
+        <p id="resultado"></p>
+    </div>
+
+    <script>
+        // Usar localhost o window.location.hostname para la URL base
+        const BASE_URL = window.location.hostname === 'localhost' ? 'http://localhost:5000' : `http://${window.location.hostname}:5000`;
+    
+        async function autenticar() {
+            const password = document.getElementById('password').value;
+            const resultado = document.getElementById('resultado');
+    
+            try {
+                const response = await fetch(`${BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const result = await response.json();
+                if (result.status === "Autenticado correctamente") {
+                    localStorage.setItem('auth_token', result.token);
+                    window.location.href = '/';
+                } else {
+                    resultado.textContent = result.error;
+                }
+            } catch (error) {
+                resultado.textContent = 'Error de conexión';
+            }
+        }
+    
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+            fetch(`${BASE_URL}/control`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token, comando: 'click' })
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = '/';
+                }
+            }).catch(() => {});
+        }
+    </script>
+</body>
+</html>
